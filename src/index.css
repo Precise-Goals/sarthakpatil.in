@@ -167,6 +167,7 @@ a {
   position: fixed;
   inset: 0;
   z-index: 60;
+  transform: translateZ(0);
   opacity: var(--grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -239,10 +240,36 @@ a {
     inset 0 0 0 1px var(--line),
     var(--shadow);
 }
-/* Chromium gets true refraction through the SVG displacement map. */
+/* Chromium gets true edge refraction through baked lens maps (see GlassDefs.jsx). */
 .lg-refract .glass {
-  -webkit-backdrop-filter: url(#liquid-glass) blur(6px) saturate(1.7);
-  backdrop-filter: url(#liquid-glass) blur(6px) saturate(1.7);
+  -webkit-backdrop-filter: url(#lg-rect) blur(6px) saturate(1.7);
+  backdrop-filter: url(#lg-rect) blur(6px) saturate(1.7);
+}
+.lg-refract .nav.glass,
+.lg-refract .btn.glass {
+  -webkit-backdrop-filter: url(#lg-pill) blur(5px) saturate(1.8);
+  backdrop-filter: url(#lg-pill) blur(5px) saturate(1.8);
+}
+.lg-refract .icon-btn.glass {
+  -webkit-backdrop-filter: url(#lg-round) blur(4px) saturate(1.8);
+  backdrop-filter: url(#lg-round) blur(4px) saturate(1.8);
+}
+
+/* Interactive ambient light pools behind everything. */
+html { background: var(--bg); }
+body { background: transparent !important; }
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient-blob {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(var(--dot), 0.075) 0%, rgba(var(--dot), 0.03) 35%, transparent 68%);
+  will-change: transform;
 }
 /* Large surfaces (cards, panels) sit on a flat page, so a real backdrop blur buys nothing
    but GPU cost while scrolling. They keep the glass edges and sheen with a solid tint. */
@@ -559,8 +586,8 @@ a {
   transition: transform var(--motion-300) var(--ease-out), background-color var(--motion-200) var(--ease-out);
 }
 .lg-refract .cursor-blob-inner {
-  -webkit-backdrop-filter: url(#liquid-lens) saturate(1.6);
-  backdrop-filter: url(#liquid-lens) saturate(1.6);
+  -webkit-backdrop-filter: url(#lg-round) saturate(1.6);
+  backdrop-filter: url(#lg-round) saturate(1.6);
 }
 .cursor-blob[data-state='hover'] .cursor-blob-inner { transform: scale(1.7); }
 .cursor-blob[data-state='label'] .cursor-blob-inner {

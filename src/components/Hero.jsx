@@ -140,9 +140,15 @@ function RoleTicker() {
 
 export default function Hero() {
   const [loaded, setLoaded] = useState(false);
+  // Start the hero choreography as the preloader curtain lifts.
   useEffect(() => {
-    const id = requestAnimationFrame(() => setLoaded(true));
-    return () => cancelAnimationFrame(id);
+    if (window.__appReady) {
+      const id = requestAnimationFrame(() => setLoaded(true));
+      return () => cancelAnimationFrame(id);
+    }
+    const go = () => setLoaded(true);
+    addEventListener('app:ready', go, { once: true });
+    return () => removeEventListener('app:ready', go);
   }, []);
   const [first, last] = profile.name.split(' ');
 

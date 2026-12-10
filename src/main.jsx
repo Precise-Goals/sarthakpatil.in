@@ -8,3 +8,10 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// Tell the preloader we're ready once fonts are in and the first frame has painted.
+window.__plTarget?.(70);
+Promise.all([
+  document.fonts?.ready ?? Promise.resolve(),
+  new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+]).then(() => window.__plTarget?.(100));

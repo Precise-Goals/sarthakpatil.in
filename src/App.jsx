@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import GlassDefs from './components/GlassDefs';
 import Cursor from './components/Cursor';
+import Ambient from './components/Ambient';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Stats from './components/Stats';
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <>
       <GlassDefs />
+      <Ambient />
       <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] btn btn-solid">
         Skip to work
       </a>

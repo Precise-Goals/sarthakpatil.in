@@ -11,12 +11,18 @@ export function useSmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
+      lerp: 0.09,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1,
       autoRaf: true,
     });
+
+    // Hold scrolling while the preloader is up.
+    const resume = () => lenis.start();
+    if (!window.__appReady) {
+      lenis.stop();
+      addEventListener('app:ready', resume, { once: true });
+    }
 
     const onClick = (e) => {
       const a = e.target.closest?.('a[href^="#"]');
@@ -32,6 +38,7 @@ export function useSmoothScroll() {
 
     return () => {
       document.removeEventListener('click', onClick);
+      removeEventListener('app:ready', resume);
       lenis.destroy();
     };
   }, []);
