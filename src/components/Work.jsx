@@ -14,9 +14,11 @@ function tilt(e) {
 }
 const untilt = (e) => (e.currentTarget.style.transform = '');
 
+const ACCENTS = ['var(--c-blue)', 'var(--c-orange)', 'var(--c-pink)'];
+
 function Card({ p, i }) {
   return (
-    <article className={`span-${p.span} reveal`} style={{ '--d': `${(i % 3) * 90}ms` }}>
+    <article className={`span-${p.span}`} style={{ '--accent': ACCENTS[i % 3] }}>
       <div className="card glass" onPointerMove={tilt} onPointerLeave={untilt}>
         <div className="card-visual">
           <Visual kind={p.visual} />
@@ -32,7 +34,7 @@ function Card({ p, i }) {
             </a>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '6px 12px', paddingBottom: 14, borderBottom: '1px solid var(--line)' }}>
-            <p className="mono" style={{ fontSize: 12, color: 'var(--fg)' }}>✦ {p.award}</p>
+            <p className="mono" style={{ fontSize: 12, color: 'var(--fg)' }}><span style={{ color: 'var(--accent)' }}>✦</span> {p.award}</p>
             <p style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
               <b className="display tnum" style={{ fontSize: 22, fontWeight: 600 }}>{p.metric.value}</b>
               <span className="mono faint" style={{ fontSize: 11, marginLeft: 8 }}>{p.metric.label}</span>

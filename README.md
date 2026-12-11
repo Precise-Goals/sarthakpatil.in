@@ -5,13 +5,14 @@
 # sarthakpatil.in
 
 **The portfolio of Sarthak Patil: MLOps engineer, AI researcher and full-stack developer.**
-A monochrome single-page site with liquid-glass surfaces, a liquid cursor, inertial scrolling and live GitHub analytics.
+A monochrome single-page site lit by orange, hot-pink and neon-blue tints, with liquid-glass surfaces, a liquid cursor, GSAP scroll choreography on Lenis inertial scrolling, and live GitHub analytics.
 
 [**Live site**](https://sarthakpatil.vercel.app) · [Résumé](https://sarthakpatil.vercel.app/SarthakPatil.pdf) · [GitHub](https://github.com/Precise-Goals) · [LinkedIn](https://linkedin.com/in/sarthaktpatil) · [Writing](https://preciseblogs.pages.dev)
 
 ![React 19](https://img.shields.io/badge/React-19-111?logo=react&logoColor=fff)
 ![Vite](https://img.shields.io/badge/Vite-8-111?logo=vite&logoColor=fff)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-111?logo=tailwindcss&logoColor=fff)
+![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger-111?logo=greensock&logoColor=fff)
 ![Lenis](https://img.shields.io/badge/Lenis-smooth%20scroll-111)
 ![Deploy](https://img.shields.io/badge/deploy-Vercel-111?logo=vercel&logoColor=fff)
 
@@ -21,7 +22,7 @@ A monochrome single-page site with liquid-glass surfaces, a liquid cursor, inert
 
 ## Four monochrome themes
 
-The site uses no colour, only light, weight and motion. Each theme is designed on its own rather than auto-inverted, and switching wipes the new theme in as a circle from the button you clicked.
+The structure is pure greyscale; three tints (orange `#FF5A1F`, hot pink `#FF2E88`, neon blue `#2E8BFF`) light it sparingly: ambient light pools, gradient accents, card glows, the timeline rail and the heatmap. Each theme is designed on its own rather than auto-inverted, and switching wipes the new theme in as a circle from the button you clicked.
 
 | Obsidian | Graphite |
 | :---: | :---: |
@@ -40,7 +41,12 @@ The site uses no colour, only light, weight and motion. Each theme is designed o
   - **Falitric:** a 72-hour forecast.
 - **Liquid glass.** Frosted surfaces with specular edges and a pointer-tracked sheen. Chromium adds true refraction through an SVG displacement map (`backdrop-filter: url(#liquid-glass)`).
 - **Liquid cursor.** A glass lens that trails the pointer, stretches along its velocity, swells over controls, shows labels and pulls buttons magnetically. Fine pointers only.
-- **Inertial scroll.** [Lenis](https://github.com/darkroomengineering/lenis) with eased anchor navigation, kept in sync with native scroll so observers keep working.
+- **Scroll choreography.** [Lenis](https://github.com/darkroomengineering/lenis) inertial scroll driven by GSAP's ticker, so every [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) shares one clock:
+  - The hero parallaxes and fades, and floating fact widgets drift at their own depths.
+  - Work cards rise tilted back in 3D and flatten as they arrive, and the stats cascade in.
+  - The experience rail fills as you scroll, lighting a node at each role, and the contact title grows into place.
+  - Marquees skew with scroll velocity.
+- **Preloader.** An inline curtain with real progress that paints before the JS bundle arrives; the hero choreography starts as it lifts.
 - **Live proof of work.** A GitHub contribution calendar, repository and follower counts, language mix, yearly cadence and stars vs forks. Everything falls back to a bundled snapshot if the network fails.
 - **Project archive.** 16 projects filterable by AI/ML, Web3, Full-stack, DevOps and Mobile.
 - **Experience, recognition and testimonials,** including client words from the Precise Goals freelance years.
@@ -51,9 +57,10 @@ The site uses no colour, only light, weight and motion. Each theme is designed o
 
 ## Performance and accessibility
 
-- No UI framework or animation library: CSS transitions plus a few targeted `requestAnimationFrame` loops. Lenis (a few kB gzipped) is the only runtime addition besides React.
+- Motion runs on GSAP and ScrollTrigger plus Lenis, all on one ticker. Everything animates only transform and opacity, and scrubbed tweens never trigger layout.
 - Every animation loop pauses off-screen, and the cursor loop sleeps when idle. The waveform updates the SVG directly instead of re-rendering React.
-- Real backdrop refraction is limited to small surfaces (nav, menus, cursor). Large cards use a solid tinted glass so scrolling stays at 60 fps.
+- Real backdrop refraction uses edge-lens displacement maps baked once on a canvas, limited to small surfaces (nav, menus, cursor, hero lens). Large cards use solid tinted glass.
+- Measured on the production build in headless Chrome at 1440 px: about 58–60 fps while wheel-scrolling, with no long tasks.
 - `prefers-reduced-motion` turns off inertial scroll, autoplay, ambient motion and reveals.
 - Keyboard focus rings, 44 px tap targets, a skip link, ARIA on menus, the carousel and charts, and no horizontal overflow from 375 px up.
 
@@ -82,7 +89,9 @@ All copy lives in **[`src/data/profile.js`](src/data/profile.js)**: profile, sta
 | --- | --- |
 | Design tokens, themes, glass, layout | `src/index.css` |
 | Theme state + circular wipe | `src/hooks/useTheme.js` |
-| Smooth scroll | `src/hooks/useSmoothScroll.js` |
+| Smooth scroll (Lenis on GSAP ticker) | `src/hooks/useSmoothScroll.js` |
+| Scroll choreography (ScrollTrigger) | `src/hooks/useScrollMotion.js` |
+| Ambient light pools | `src/components/Ambient.jsx` |
 | Scroll reveals | `src/hooks/useInView.js` |
 | Cursor + magnetic buttons | `src/components/Cursor.jsx` |
 | SVG refraction filters | `src/components/GlassDefs.jsx` |

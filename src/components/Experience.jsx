@@ -28,6 +28,7 @@ export default function Experience() {
     <section id="experience" className="section page">
       <SectionHead index="03" eyebrow="Experience" title="Where I've" accent="led & engineered." />
       <div className="timeline">
+        <div className="tl-progress" aria-hidden="true"><i /></div>
         {experience.map((e, i) => (
           <article key={e.org} className="tl-item reveal" style={{ '--d': `${i * 60}ms` }}>
             <div>

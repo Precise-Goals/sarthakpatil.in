@@ -163,6 +163,29 @@ function Lens() {
   );
 }
 
+/** Glass fact widgets orbiting the lens; each drifts at its own scroll depth (data-speed) and bobs gently. */
+const FLOATERS = [
+  { v: '7×', l: 'national hackathon wins', c: 'var(--c-orange)', pos: { right: '23%', top: '13%' }, speed: 0.22 },
+  { v: '1.6×', l: 'OpenVINO inference', c: 'var(--c-blue)', pos: { right: '5%', top: '20%' }, speed: 0.42 },
+  { v: 'O(V+E)', l: 'recovery planning', c: 'var(--c-pink)', pos: { right: '27%', top: '56%' }, speed: 0.55 },
+  { v: '22+', l: 'languages, by voice', c: 'var(--c-orange)', pos: { right: '6%', top: '60%' }, speed: 0.3 },
+];
+function Floaters() {
+  return (
+    <div className="floaters" aria-hidden="true">
+      {FLOATERS.map((f, i) => (
+        <div key={f.v} className="floater-wrap" data-speed={f.speed} style={f.pos}>
+          <div className="floater glass" style={{ '--c': f.c, '--i': i }}>
+            <i className="floater-dot" />
+            <b className="tnum">{f.v}</b>
+            <span>{f.l}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RoleTicker() {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -198,42 +221,16 @@ export default function Hero() {
   }, []);
   const [first, last] = profile.name.split(' ');
 
-  // Scroll parallax: background drifts slower than the foreground, which lifts and fades away.
-  const bgRef = useRef(null);
-  const fgRef = useRef(null);
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    let raf = 0;
-    const apply = () => {
-      raf = 0;
-      const y = scrollY;
-      const h = innerHeight;
-      if (y > h * 1.2) return;
-      const p = Math.min(y / h, 1);
-      if (bgRef.current) bgRef.current.style.transform = `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0)`;
-      if (fgRef.current) {
-        fgRef.current.style.transform = `translate3d(0, ${(y * -0.12).toFixed(1)}px, 0)`;
-        fgRef.current.style.opacity = (1 - p * 1.1).toFixed(3);
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
 
   return (
     <header id="top" className={`hero ${loaded ? 'is-in' : ''}`}>
-      <div ref={bgRef} className="hero-bg">
+      <div className="hero-bg">
         <DotField />
         <div className="hero-vignette" />
       </div>
       <Lens />
-      <div ref={fgRef} className={`page ${loaded ? 'in' : ''}`} style={{ position: 'relative', zIndex: 1, pointerEvents: 'none' }}>
+      <Floaters />
+      <div className={`page ${loaded ? 'in' : ''}`} style={{ position: 'relative', zIndex: 1, pointerEvents: 'none' }}>
         <div className="glass reveal" style={{ '--d': '200ms', display: 'inline-flex', alignItems: 'center', gap: 14, padding: '8px 18px 8px 8px', borderRadius: 999, marginBottom: 'clamp(28px, 5vw, 48px)', pointerEvents: 'auto' }}>
           <img src={avatar} alt="Portrait of Sarthak Patil" className="avatar" width="56" height="56" style={{ width: 40, height: 40 }} />
           <span style={{ display: 'grid', gap: 2 }}>
@@ -248,7 +245,7 @@ export default function Hero() {
           <span className="mask-line"><span style={{ '--d': '80ms' }}>{first}</span></span>
           <span className="mask-line">
             <span style={{ '--d': '200ms' }}>
-              {last}<span className="serif faint" style={{ fontWeight: 400 }}>.</span>
+              {last}<span className="serif grad-text" style={{ fontWeight: 400 }}>.</span>
             </span>
           </span>
         </h1>

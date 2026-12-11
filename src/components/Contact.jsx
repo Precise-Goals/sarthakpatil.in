@@ -33,7 +33,7 @@ export default function Contact() {
       <p className="eyebrow reveal"><span style={{ color: 'var(--fg)' }}>08</span> — Contact</p>
       <h2 className="display contact-title" style={{ marginTop: 28 }}>
         <span className="mask-line"><span>Let's build</span></span>
-        <span className="mask-line"><span className="serif" style={{ '--d': '120ms', color: 'var(--fg-2)' }}>something precise.</span></span>
+        <span className="mask-line"><span className="serif grad-text" style={{ '--d': '120ms' }}>something precise.</span></span>
       </h2>
 
       <div className="reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 48 }}>
@@ -69,7 +69,7 @@ export default function Contact() {
         <div>
           <p className="eyebrow">Colophon</p>
           <p className="muted" style={{ marginTop: 18, fontSize: 14, lineHeight: 1.6 }}>
-            Designed and built by {profile.name} in React. Inter Tight, Instrument Serif and JetBrains Mono. Four monochrome themes, no colour.
+            Designed and built by {profile.name} in React. Inter Tight, Instrument Serif and JetBrains Mono. Four monochrome themes, lit by orange, hot pink and neon blue.
           </p>
         </div>
       </div>

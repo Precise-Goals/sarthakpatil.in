@@ -1,10 +1,10 @@
-# Design system: Monochrome Liquid
+# Design system: Monochrome Liquid, lit
 
 The rules behind the portfolio. Tokens live in `src/index.css`.
 
 ## Principles
 
-1. **No colour.** Hierarchy comes from contrast, type weight, light (glass, sheen, grain) and motion.
+1. **Greyscale structure, tinted light.** Hierarchy comes from contrast, type weight, glass and motion. Three tints (orange, hot pink, neon blue) act as light sources, never as surface fills or text colours for body copy.
 2. **Show the mechanism.** Project visuals show how a system behaves, such as recovery order, caps, forecasts and speedups, not decorative screenshots.
 3. **Calm interface, alive content.** Interface controls move briefly and predictably; content (hero, visuals) can breathe.
 
@@ -20,6 +20,17 @@ Each theme is hand-tuned, not inverted. All of them share these variables: `--bg
 | Paper | `#fbfbfa` | `#0a0a0a` | Bright white, default in light mode |
 
 High-importance actions use the inverse of the theme (solid `--fg` background with `--bg` text).
+
+## Accent tints
+
+| Token | Dark themes | Light themes | Used for |
+| --- | --- | --- | --- |
+| `--c-orange` | `#ff5a1f` | `#ec4a0c` | Ambient pool, stat suffixes, recovering state |
+| `--c-pink` | `#ff2e88` | `#e5187a` | Ambient pool, failure state, active timeline node, selection |
+| `--c-blue` | `#2e8bff` | `#1f6feb` | Ambient pool, live dot, heatmap ramp, verified state |
+| `--grad` | orange → pink → blue | | Progress bar, preloader, hero period, contact line, timeline rail |
+
+Each work card cycles one tint as its `--accent`, shown on its award star and as a glowing ring on hover.
 
 ## Typography
 
@@ -42,7 +53,8 @@ High-importance actions use the inverse of the theme (solid `--fg` background wi
 
 - Interface controls use the tokens 100 / 150 / 200 / 300 ms, ease-out on enter and ease-in on exit, animating only transform and opacity.
 - Scroll reveals (900 ms) and the hero line reveals are documented exceptions for content, not interface.
-- Smooth scroll uses Lenis (duration 1.15 s, quartic ease-out); anchors land 24 px below the top.
+- Smooth scroll uses Lenis (lerp 0.085) driven by the GSAP ticker; anchors land 24 px below the top.
+- Scroll choreography uses GSAP ScrollTrigger: scrubbed for parallax, card tilt and the timeline rail; one-shot `expo.out` for cascades.
 - Reduced motion turns off Lenis, autoplay, ambient loops and reveals.
 
 ## Layout
@@ -54,7 +66,7 @@ High-importance actions use the inverse of the theme (solid `--fg` background wi
 
 ## Charts
 
-- Single-series and grayscale only, so no categorical palette is needed.
-- The contribution heatmap uses a five-step sequential ramp, `--heat-0` to `--heat-4`.
+- Single-series only, so no categorical palette is needed.
+- The contribution heatmap uses a five-step neon-blue sequential ramp (one hue), `--heat-0` to `--heat-4`.
 - Two-series comparisons (stars vs forks) pair solid with hatched fills and include a legend.
 - Every mark has a hover tooltip, grids are faint, and labels sit directly on the data where possible.

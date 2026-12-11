@@ -68,8 +68,8 @@ function Dag({ active }) {
         const root = n.id === 'db' && failed && t < 7;
         return (
           <g key={n.id}>
-            {root && <circle cx={n.x} cy={n.y} r="44" fill="none" className="v-stroke" strokeDasharray="2 6" opacity="0.6" />}
-            <rect x={n.x - 34} y={n.y - 16} width="68" height="32" rx="16" className={ok ? 'v-fill' : 'v-bg'} stroke={ok ? 'none' : 'var(--fg-3)'} strokeDasharray={ok ? undefined : '4 3'} style={{ transition: 'fill 300ms' }} />
+            {root && <circle cx={n.x} cy={n.y} r="44" fill="none" stroke="var(--c-pink)" strokeDasharray="2 6" opacity="0.9" />}
+            <rect x={n.x - 34} y={n.y - 16} width="68" height="32" rx="16" className={ok ? 'v-fill' : 'v-bg'} stroke={ok ? 'none' : root ? 'var(--c-pink)' : 'var(--fg-3)'} strokeDasharray={ok ? undefined : '4 3'} style={{ transition: 'fill 300ms' }} />
             <text x={n.x} y={n.y + 4} textAnchor="middle" className="v-text" style={{ fill: ok ? 'var(--bg)' : 'var(--fg-3)', transition: 'fill 300ms' }}>
               {root ? `${n.id} ✕` : n.id}
             </text>
@@ -79,11 +79,11 @@ function Dag({ active }) {
       {/* Phase rail */}
       {PHASES.map((p, i) => (
         <g key={p} transform={`translate(${24 + i * 118} 286)`}>
-          <rect width="104" height="4" rx="2" style={{ fill: i <= phase ? 'var(--fg)' : 'var(--line-strong)', transition: 'fill 300ms' }} />
+          <rect width="104" height="4" rx="2" style={{ fill: i === phase ? (i === 4 ? 'var(--c-blue)' : i === 0 ? 'var(--c-pink)' : 'var(--c-orange)') : i < phase ? 'var(--fg)' : 'var(--line-strong)', transition: 'fill 300ms' }} />
           <text y="20" className="v-text" style={{ fill: i === phase ? 'var(--fg)' : 'var(--fg-3)', fontSize: 10.5 }}>{String(i + 1).padStart(2, '0')} {p}</text>
         </g>
       ))}
-      <text x="24" y="28" className="v-text" style={{ fill: 'var(--fg)' }}>{status}</text>
+      <text x="24" y="28" className="v-text" style={{ fill: phase === 0 ? 'var(--c-pink)' : phase === 4 ? 'var(--c-blue)' : phase > 0 ? 'var(--c-orange)' : 'var(--fg)', transition: 'fill 300ms' }}>{status}</text>
     </svg>
   );
 }

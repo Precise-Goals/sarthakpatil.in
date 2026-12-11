@@ -17,12 +17,14 @@ import { useTheme } from './hooks/useTheme';
 import { useGlobalReveal } from './hooks/useInView';
 import { usePointerSheen } from './hooks/usePointerSheen';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { useScrollMotion } from './hooks/useScrollMotion';
 
 export default function App() {
   const { theme, setTheme } = useTheme();
   useGlobalReveal();
   usePointerSheen();
   useSmoothScroll();
+  useScrollMotion();
 
   // True refraction only where backdrop-filter: url() is supported (Chromium).
   useEffect(() => {

@@ -11,7 +11,7 @@ export default function Recognition() {
       <div className="charts">
         <div className="panel glass c-7 reveal">
           <p className="eyebrow">Podiums</p>
-          <ol style={{ marginTop: 12 }}>
+          <ol className="podium" style={{ marginTop: 12 }}>
             {wins.map((w, i) => (
               <li key={w.title} style={{ display: 'grid', gridTemplateColumns: '32px 1fr auto', alignItems: 'baseline', gap: 12, padding: '16px 0', borderTop: i ? '1px solid var(--line)' : 'none' }}>
                 <span className="mono faint tnum" style={{ fontSize: 12 }}>{String(i + 1).padStart(2, '0')}</span>

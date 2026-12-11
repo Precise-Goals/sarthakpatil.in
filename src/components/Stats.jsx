@@ -23,7 +23,7 @@ function Counter({ value, decimals = 0, prefix = '', suffix = '', start }) {
     <span className="tnum">
       {prefix}
       {shown}
-      <span className="faint">{suffix}</span>
+      <span className="stat-suffix">{suffix}</span>
     </span>
   );
 }
@@ -34,7 +34,7 @@ export default function Stats() {
     <section aria-label="At a glance" className="page" style={{ paddingTop: 24 }}>
       <div ref={ref} className="stats">
         {stats.map((s, i) => (
-          <div key={s.label} className="stat reveal" style={{ '--d': `${i * 70}ms` }}>
+          <div key={s.label} className="stat" style={{ '--c': ['var(--c-orange)', 'var(--c-pink)', 'var(--c-blue)'][i % 3] }}>
             <div className="stat-value">
               <Counter {...s} start={inView} />
             </div>

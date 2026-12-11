@@ -1,40 +1,53 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from './useInView';
 
+gsap.registerPlugin(ScrollTrigger);
+
 /**
- * Inertial smooth scrolling (Lenis) with eased in-page anchor jumps.
- * Native scroll stays the source of truth, so IntersectionObservers and scroll listeners keep working.
- * Disabled for reduced-motion users and on touch (native momentum is already smooth there).
+ * Lenis inertial scroll driven by GSAP's ticker, so smooth scrolling and every ScrollTrigger
+ * share one clock (no drift between the two). Also handles eased anchors and velocity skew.
+ * Reduced motion: native scroll; ScrollTrigger still works on it.
  */
 export function useSmoothScroll() {
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const lenis = new Lenis({
-      lerp: 0.09,
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      autoRaf: true,
-    });
+    const refresh = () => ScrollTrigger.refresh();
+    if (prefersReducedMotion()) {
+      addEventListener('app:ready', refresh, { once: true });
+      return () => removeEventListener('app:ready', refresh);
+    }
+
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 1, autoRaf: false });
+    window.__lenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     // Scroll velocity drives a subtle skew on [data-skew] elements; the loop sleeps when settled.
     const skewEls = [...document.querySelectorAll('[data-skew]')];
+    const setters = skewEls.map((el) => gsap.quickSetter(el, 'skewX', 'deg'));
     let vel = 0;
     let cur = 0;
     let vraf = 0;
     const vtick = () => {
       cur += (vel - cur) * 0.12;
       const deg = Math.max(-6, Math.min(6, -cur * 0.25));
-      for (const el of skewEls) el.style.transform = `skewX(${deg.toFixed(2)}deg)`;
+      setters.forEach((s) => s(deg));
       vraf = Math.abs(cur) > 0.02 || Math.abs(vel) > 0.02 ? requestAnimationFrame(vtick) : 0;
     };
     lenis.on('scroll', (e) => {
       vel = e.velocity;
-      if (!vraf && skewEls.length) vraf = requestAnimationFrame(vtick);
+      if (!vraf && setters.length) vraf = requestAnimationFrame(vtick);
     });
 
-    // Hold scrolling while the preloader is up.
-    const resume = () => lenis.start();
+    // Hold scrolling while the preloader is up, then re-measure triggers once layout has settled.
+    const resume = () => {
+      lenis.start();
+      refresh();
+    };
     if (!window.__appReady) {
       lenis.stop();
       addEventListener('app:ready', resume, { once: true });
@@ -56,7 +69,9 @@ export function useSmoothScroll() {
       document.removeEventListener('click', onClick);
       removeEventListener('app:ready', resume);
       cancelAnimationFrame(vraf);
+      gsap.ticker.remove(tick);
       lenis.destroy();
+      delete window.__lenis;
     };
   }, []);
 }

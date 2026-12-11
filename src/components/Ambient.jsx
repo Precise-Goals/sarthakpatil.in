@@ -7,9 +7,9 @@ import { prefersReducedMotion } from '../hooks/useInView';
  * Transform-only, one rAF loop, paused when the tab is hidden.
  */
 const BLOBS = [
-  { size: 62, x: 0.78, y: 0.18, depth: 0.09, drift: 0.00023, amp: 70, alpha: 1 },
-  { size: 48, x: 0.12, y: 0.62, depth: -0.06, drift: 0.00017, amp: 90, alpha: 0.8 },
-  { size: 38, x: 0.55, y: 0.95, depth: 0.04, drift: 0.00029, amp: 60, alpha: 0.6 },
+  { rgb: 'var(--c-orange-rgb)', size: 62, x: 0.78, y: 0.18, depth: 0.09, drift: 0.00023, amp: 70, alpha: 1 },
+  { rgb: 'var(--c-pink-rgb)', size: 48, x: 0.12, y: 0.62, depth: -0.06, drift: 0.00017, amp: 90, alpha: 0.8 },
+  { rgb: 'var(--c-blue-rgb)', size: 52, x: 0.55, y: 0.95, depth: 0.04, drift: 0.00029, amp: 60, alpha: 0.6 },
 ];
 
 export default function Ambient() {
@@ -63,7 +63,7 @@ export default function Ambient() {
           key={i}
           ref={(el) => (refs.current[i] = el)}
           className="ambient-blob"
-          style={{ width: `${b.size}vmax`, height: `${b.size}vmax`, left: `calc(${b.x * 100}% - ${b.size / 2}vmax)`, top: `calc(${b.y * 100}% - ${b.size / 2}vmax)`, opacity: b.alpha }}
+          style={{ width: `${b.size}vmax`, height: `${b.size}vmax`, left: `calc(${b.x * 100}% - ${b.size / 2}vmax)`, top: `calc(${b.y * 100}% - ${b.size / 2}vmax)`, opacity: b.alpha, '--rgb': b.rgb }}
         />
       ))}
     </div>
