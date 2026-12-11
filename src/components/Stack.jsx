@@ -3,7 +3,7 @@ import SectionHead from './SectionHead';
 
 function Marquee({ items, dir = 'normal', dur = '50s' }) {
   return (
-    <div className="marquee" aria-hidden="true">
+    <div className="marquee" data-skew aria-hidden="true">
       {[0, 1].map((k) => (
         <div key={k} className="marquee-track" style={{ '--dir': dir, '--dur': dur }}>
           {items.map((s) => (

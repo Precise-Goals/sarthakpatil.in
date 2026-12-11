@@ -17,6 +17,22 @@ export function useSmoothScroll() {
       autoRaf: true,
     });
 
+    // Scroll velocity drives a subtle skew on [data-skew] elements; the loop sleeps when settled.
+    const skewEls = [...document.querySelectorAll('[data-skew]')];
+    let vel = 0;
+    let cur = 0;
+    let vraf = 0;
+    const vtick = () => {
+      cur += (vel - cur) * 0.12;
+      const deg = Math.max(-6, Math.min(6, -cur * 0.25));
+      for (const el of skewEls) el.style.transform = `skewX(${deg.toFixed(2)}deg)`;
+      vraf = Math.abs(cur) > 0.02 || Math.abs(vel) > 0.02 ? requestAnimationFrame(vtick) : 0;
+    };
+    lenis.on('scroll', (e) => {
+      vel = e.velocity;
+      if (!vraf && skewEls.length) vraf = requestAnimationFrame(vtick);
+    });
+
     // Hold scrolling while the preloader is up.
     const resume = () => lenis.start();
     if (!window.__appReady) {
@@ -39,6 +55,7 @@ export function useSmoothScroll() {
     return () => {
       document.removeEventListener('click', onClick);
       removeEventListener('app:ready', resume);
+      cancelAnimationFrame(vraf);
       lenis.destroy();
     };
   }, []);

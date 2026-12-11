@@ -22,7 +22,7 @@ function DotField() {
     const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 
     const build = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
       const r = canvas.getBoundingClientRect();
       w = r.width;
       h = r.height;
@@ -43,7 +43,15 @@ function DotField() {
     const themeObs = new MutationObserver(() => (rgb = color()));
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+    let lastMove = 0;
+    let tick = 0;
     const frame = () => {
+      // Idle (no pointer for 1.5s): only the slow swell is moving, so draw every other frame.
+      tick++;
+      if (!reduced && performance.now() - lastMove > 1500 && tick % 2) {
+        if (running) raf = requestAnimationFrame(frame);
+        return;
+      }
       t += 0.012;
       mouse.x += (mouse.tx - mouse.x) * 0.12;
       mouse.y += (mouse.ty - mouse.y) * 0.12;
@@ -53,8 +61,8 @@ function DotField() {
       for (const d of dots) {
         const dx = d.x - mouse.x;
         const dy = d.y - mouse.y;
-        const dist = Math.hypot(dx, dy);
         let near = 0;
+        const dist = dx > -R && dx < R && dy > -R && dy < R ? Math.hypot(dx, dy) : R;
         if (dist < R) {
           near = 1 - dist / R;
           const f = near * near * 5;
@@ -82,6 +90,7 @@ function DotField() {
       const r = canvas.getBoundingClientRect();
       mouse.tx = e.clientX - r.left;
       mouse.ty = e.clientY - r.top;
+      lastMove = performance.now();
       if (reduced) frame();
     };
     const onLeave = () => {
@@ -115,6 +124,43 @@ function DotField() {
   }, []);
 
   return <canvas ref={ref} aria-hidden="true" />;
+}
+
+/** A liquid-glass lens floating over the dot field; it leans toward the pointer and refracts what's beneath. */
+function Lens() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion() || !matchMedia('(hover: hover)').matches) return;
+    const tgt = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let raf = 0;
+    const tick = () => {
+      cur.x += (tgt.x - cur.x) * 0.06;
+      cur.y += (tgt.y - cur.y) * 0.06;
+      el.style.transform = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0) rotate(${(cur.x * 0.05).toFixed(2)}deg)`;
+      raf = Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.2 ? requestAnimationFrame(tick) : 0;
+    };
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0) return;
+      tgt.x = (e.clientX - (r.left + r.width / 2 - cur.x)) * 0.08;
+      tgt.y = (e.clientY - (r.top + r.height / 2 - cur.y)) * 0.08;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div className="hero-lens-wrap" aria-hidden="true">
+      <div ref={ref} className="hero-lens glass">
+        <span className="mono">PUNE · 18.52°N</span>
+      </div>
+    </div>
+  );
 }
 
 function RoleTicker() {
@@ -152,11 +198,42 @@ export default function Hero() {
   }, []);
   const [first, last] = profile.name.split(' ');
 
+  // Scroll parallax: background drifts slower than the foreground, which lifts and fades away.
+  const bgRef = useRef(null);
+  const fgRef = useRef(null);
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const y = scrollY;
+      const h = innerHeight;
+      if (y > h * 1.2) return;
+      const p = Math.min(y / h, 1);
+      if (bgRef.current) bgRef.current.style.transform = `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0)`;
+      if (fgRef.current) {
+        fgRef.current.style.transform = `translate3d(0, ${(y * -0.12).toFixed(1)}px, 0)`;
+        fgRef.current.style.opacity = (1 - p * 1.1).toFixed(3);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
-    <header id="top" className="hero">
-      <DotField />
-      <div className="hero-vignette" />
-      <div className={`page ${loaded ? 'in' : ''}`} style={{ position: 'relative', zIndex: 1, pointerEvents: 'none' }}>
+    <header id="top" className={`hero ${loaded ? 'is-in' : ''}`}>
+      <div ref={bgRef} className="hero-bg">
+        <DotField />
+        <div className="hero-vignette" />
+      </div>
+      <Lens />
+      <div ref={fgRef} className={`page ${loaded ? 'in' : ''}`} style={{ position: 'relative', zIndex: 1, pointerEvents: 'none' }}>
         <div className="glass reveal" style={{ '--d': '200ms', display: 'inline-flex', alignItems: 'center', gap: 14, padding: '8px 18px 8px 8px', borderRadius: 999, marginBottom: 'clamp(28px, 5vw, 48px)', pointerEvents: 'auto' }}>
           <img src={avatar} alt="Portrait of Sarthak Patil" className="avatar" width="56" height="56" style={{ width: 40, height: 40 }} />
           <span style={{ display: 'grid', gap: 2 }}>

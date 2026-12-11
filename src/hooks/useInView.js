@@ -26,6 +26,25 @@ export function useInView({ once = true, threshold = 0.2, rootMargin = '0px 0px 
   return [ref, inView];
 }
 
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_+';
+/** Decodes an element's text from random glyphs, left to right (~600ms). */
+function scramble(el) {
+  if (prefersReducedMotion()) return;
+  const final = el.textContent;
+  let frame = 0;
+  const total = 24;
+  const step = () => {
+    const done = Math.floor((frame / total) * final.length);
+    el.textContent = final
+      .split('')
+      .map((ch, i) => (i < done || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+      .join('');
+    if (frame++ < total) requestAnimationFrame(step);
+    else el.textContent = final;
+  };
+  requestAnimationFrame(step);
+}
+
 /** Adds `.in` to every `.reveal` / `.mask-line` / `[data-inview]` element as it scrolls in. */
 export function useGlobalReveal() {
   useEffect(() => {
@@ -34,6 +53,7 @@ export function useGlobalReveal() {
         for (const e of entries) {
           if (e.isIntersecting) {
             e.target.classList.add('in');
+            if (e.target.hasAttribute('data-scramble')) scramble(e.target);
             io.unobserve(e.target);
           }
         }

@@ -1,17 +1,27 @@
 import { useEffect } from 'react';
 
-/** Feeds pointer position into --mx/--my on every .glass element for the specular sheen. */
+/** Feeds pointer position into --mx/--my on the hovered .glass element, at most once per frame. */
 export function usePointerSheen() {
   useEffect(() => {
     if (!window.matchMedia('(hover: hover)').matches) return;
-    const onMove = (e) => {
-      const el = e.target.closest?.('.glass');
+    let raf = 0;
+    let last = null;
+    const apply = () => {
+      raf = 0;
+      const el = last?.target.closest?.('.glass');
       if (!el) return;
       const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      el.style.setProperty('--mx', `${last.clientX - r.left}px`);
+      el.style.setProperty('--my', `${last.clientY - r.top}px`);
+    };
+    const onMove = (e) => {
+      last = e;
+      if (!raf) raf = requestAnimationFrame(apply);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 }

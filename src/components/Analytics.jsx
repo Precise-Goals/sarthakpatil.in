@@ -95,7 +95,7 @@ function Heatmap({ tip }) {
         )}
       </div>
 
-      {state.status === 'loading' && <div className="skeleton" style={{ height: 7 * (size + gap) + 20 }} aria-label="Loading contribution calendar" />}
+      {state.status === 'loading' && <div className="skeleton" style={{ width: '100%', aspectRatio: `${53 * (size + gap)} / ${7 * (size + gap) + 18}`, minHeight: 110, marginBottom: 6 }} aria-label="Loading contribution calendar" />}
       {state.status === 'error' && (
         <p className="muted" style={{ fontSize: 14, padding: '28px 0' }}>
           The live calendar couldn't load just now. The snapshot shows {github.snapshot.activeDays} active days and {github.snapshot.weeklyAvg} contributions a week.{' '}
