@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { THEMES } from '../hooks/useTheme';
 import { profile } from '../data/profile';
+import { prefersReducedMotion, setMotion } from '../hooks/useInView';
 import { ArrowUpRight, Close, Contrast, Download, Menu } from './Icons';
 
 const LINKS = [
@@ -119,6 +120,18 @@ export default function Nav({ theme, setTheme }) {
                   <span className="mono faint" style={{ fontSize: 11 }}>{t.note}</span>
                 </button>
               ))}
+              <div style={{ height: 1, background: 'var(--line)', margin: '6px 4px' }} />
+              <button
+                role="menuitemcheckbox"
+                aria-checked={!prefersReducedMotion()}
+                className="theme-opt"
+                onClick={() => setMotion(prefersReducedMotion())}
+                tabIndex={themeOpen ? 0 : -1}
+              >
+                <span className="motion-switch" aria-hidden="true"><i /></span>
+                <span style={{ flex: 1 }}>Motion</span>
+                <span className="mono faint" style={{ fontSize: 11 }}>{prefersReducedMotion() ? 'Off' : 'On'}</span>
+              </button>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from './useInView';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,7 +13,8 @@ export function useScrollMotion() {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add('all', () => {
+      if (prefersReducedMotion()) return;
       // Hero: background drifts slower, foreground lifts and fades; floating widgets at their own depths.
       const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
       gsap.to('.hero-bg', { yPercent: 30, ease: 'none', scrollTrigger: hero });

@@ -66,5 +66,15 @@ export function useGlobalReveal() {
   }, []);
 }
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** True only when the visitor turned motion off with the site's own toggle (the OS setting is not used). */
+export const prefersReducedMotion = () => typeof document !== 'undefined' && document.documentElement.dataset.motion === 'off';
+
+export function setMotion(on) {
+  try {
+    localStorage.setItem('sp-motion', on ? 'on' : 'off');
+  } catch {
+    /* storage blocked: still apply for this page view */
+  }
+  document.documentElement.dataset.motion = on ? 'on' : 'off';
+  location.reload(); // effects initialise once, so re-run them cleanly
+}
