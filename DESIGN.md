@@ -61,7 +61,7 @@ Each work card cycles one tint as its `--accent`, shown on its award star and as
 
 - Content is capped at 1280 px with 20–40 px side padding; the nav and page backgrounds span the full width.
 - Breakpoints are 768 px (two columns) and 1100 px (full bento); the archive table switches layout at 900 px.
-- Sections have `clamp(96px, 14vw, 168px)` vertical padding.
+- Sections have `clamp(72px, 10vw, 136px)` vertical padding; section headers go two-column from 1100 px.
 - Radii: 12 px (small), 20 px (medium), 28 px (cards and panels), pills at 999 px.
 
 ## Charts
